@@ -142,6 +142,11 @@ $SocatProcess = CreateProcessObject `
   -command "powershell" `
   -arguments "-NoProfile -ExecutionPolicy unrestricted -File ${PSScriptRoot}\..\..\tools\echo_server.ps1 23456"
 
+# only accepts the adapter connecting from local port 19000
+$SocatLocalPortProcess = CreateProcessObject `
+  -command "powershell" `
+  -arguments "-NoProfile -ExecutionPolicy unrestricted -File ${PSScriptRoot}\..\..\tools\echo_server.ps1 23457 19000"
+
 $AdapterProcess = CreateProcessObject `
   -command "${PSScriptRoot}\..\..\bin\sil-kit-adapter-byte-stream-socket.exe" `
   -arguments (`
@@ -151,6 +156,16 @@ $AdapterProcess = CreateProcessObject `
       "fromSocket" +
     " --log Debug" )`
   -outputfilename "${PSScriptRoot}\logs\sil-kit-adapter-byte-stream-socket.out"
+
+$AdapterLocalPortProcess = CreateProcessObject `
+  -command "${PSScriptRoot}\..\..\bin\sil-kit-adapter-byte-stream-socket.exe" `
+  -arguments (`
+    "--socket-to-byte-stream " +
+      "localhost:23457@19000," +
+      "toSocket," +
+      "fromSocket" +
+    " --log Debug" )`
+  -outputfilename "${PSScriptRoot}\logs\sil-kit-adapter-byte-stream-socket_local_port.out"
 
 # Create the log directory
 if (-not (Test-Path -Path ${PSScriptRoot}/logs))
@@ -163,6 +178,7 @@ try {
   Start-Sleep -Seconds 2
   try {
     StartProcess $SocatProcess "The socat script"
+    StartProcess $SocatLocalPortProcess "The socat script (local port)"
     try {
       StartProcess $AdapterProcess "The adapter"
       Write-Output "[info] Starting run.ps1 test script"
@@ -172,7 +188,16 @@ try {
     } finally {
       StopProcess $AdapterProcess
     }
+    try {
+      StartProcess $AdapterLocalPortProcess "The adapter (local port)"
+      Write-Output "[info] Starting run.ps1 test script (local port)"
+      $localPortResult = & $PSScriptRoot\run.ps1
+      Write-Output "[info] Tests finished (local port)"
+    } finally {
+      StopProcess $AdapterLocalPortProcess
+    }
   } finally {
+    StopProcess $SocatLocalPortProcess
     StopProcess $SocatProcess
   }
 } finally {
@@ -180,8 +205,10 @@ try {
 }
 
 Set-Content -Path "${PSScriptRoot}\logs\run.ps1.out" -Value $scriptResult
+Set-Content -Path "${PSScriptRoot}\logs\run_local_port.ps1.out" -Value $localPortResult
 
-if( $scriptResult | Select-Object -Last 1 | select-string -pattern "passed" )
+if( ($scriptResult | Select-Object -Last 1 | select-string -pattern "passed") -and
+    ($localPortResult | Select-Object -Last 1 | select-string -pattern "passed") )
 {
     Write-Output "[info] Tests passed"
     exit 0

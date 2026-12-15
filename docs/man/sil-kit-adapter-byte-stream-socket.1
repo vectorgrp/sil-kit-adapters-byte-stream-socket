@@ -4,7 +4,7 @@
 sil-kit-adapter-byte-stream-socket \- Manual page for SIL Kit Adapter Byte Stream Socket
 .SH SYNOPSIS
 .B sil-kit-adapter-byte-stream-socket
-[\fI\,--name <participant's name{SilKitAdapterByteStreamSocket}>\/\fR] [\fI\,--configuration <path to .silkit.yaml or .json configuration file>\/\fR] [\fI\,--registry-uri silkit://<host{localhost}>:<port{8501}>\/\fR] [\fI\,--log <Trace|Debug|Warn|{Info}|Error|Critical|Off>\/\fR] [\fI\,--socket-to-byte-stream <host>:<port>,<topic names>\/\fR] [\fI\,--unix-socket-to-byte-stream <path>,<topic names>\/\fR]
+[\fI\,--name <participant's name{SilKitAdapterByteStreamSocket}>\/\fR] [\fI\,--configuration <path to .silkit.yaml or .json configuration file>\/\fR] [\fI\,--registry-uri silkit://<host{localhost}>:<port{8501}>\/\fR] [\fI\,--log <Trace|Debug|Warn|{Info}|Error|Critical|Off>\/\fR] [\fI\,--socket-to-byte-stream <host>:<port>[@<local port>],<topic names>\/\fR] [\fI\,--unix-socket-to-byte-stream <path>,<topic names>\/\fR]
 .SH DESCRIPTION
 SIL Kit Adapter Byte Stream Socket
 .PP
@@ -17,14 +17,15 @@ Path to the .silkit.yaml or .json configuration file. SIL Kit-specific CLI argum
 The silkit:// URI the adapter should connect to. Defaults to 'silkit://localhost:8501'.
 .IP "--log <level>"
 Log to stdout with level 'Trace', 'Debug', 'Warn', 'Info', 'Error', 'Critical', or 'Off'. Defaults to 'Info'.
-.IP "--socket-to-byte-stream <host>:<port>,<topics>"
-Configure a TCP socket connection. Format: <host>:<port>,[<namespace>::]<toAdapter topic>[~<subscriber's name>][,<label key>:<optional value>|,<label key>=<mandatory value>],[<namespace>::]<fromAdapter topic>[~<publisher's name>][,<label key>:<optional value>|,<label key>=<mandatory value>]. At least one --socket-to-byte-stream argument is required. Each socket must be unique.
+.IP "--socket-to-byte-stream <host>:<port>[@<local port>],<topics>"
+Configure a TCP socket connection. Format: <host>:<port>[@<local port>],[<namespace>::]<toAdapter topic>[~<subscriber's name>][,<label key>:<optional value>|,<label key>=<mandatory value>],[<namespace>::]<fromAdapter topic>[~<publisher's name>][,<label key>:<optional value>|,<label key>=<mandatory value>]. At least one --socket-to-byte-stream argument is required. Each socket must be unique. Optionally, \fI@<local port>\fR after \fI<host>:<port>\fR binds the TCP socket to that source port before connecting, for servers that tell their clients apart by source port.
 .IP "--unix-socket-to-byte-stream <path>,<topics>"
-Configure a Unix socket connection. Format: <path>,[<namespace>::]<toAdapter topic>[~<subscriber's name>][,<label key>:<optional value>|,<label key>=<mandatory value>],[<namespace>::]<fromAdapter topic>[~<publisher's name>][,<label key>:<optional value>|,<label key>=<mandatory value>].
+Configure a Unix socket connection. Format: <path>,[<namespace>::]<toAdapter topic>[~<subscriber's name>][,<label key>:<optional value>|,<label key>=<mandatory value>],[<namespace>::]<fromAdapter topic>[~<publisher's name>][,<label key>:<optional value>|,<label key>=<mandatory value>]. A local port (\fI@<local port>\fR) is rejected.
 .SH EXAMPLES
 .PP
 .nf
 sil-kit-adapter-byte-stream-socket --name BytestreamAdapter --socket-to-byte-stream localhost:12345,toSocket,fromSocket
+sil-kit-adapter-byte-stream-socket --socket-to-byte-stream 127.0.0.1:6789@19000,toSocket,fromSocket --socket-to-byte-stream 127.0.0.1:6789@19001,diagToSocket,diagFromSocket
 .fi
 .SH "SEE ALSO"
 The full documentation for

@@ -23,12 +23,13 @@ constexpr size_t SILKIT_HEADER_SIZE = 4;
 void PrintHelp()
 {
     std::cout << "Usage (defaults in curly braces if you omit the switch):" << std::endl;
-    std::cout << "sil-kit-demo-byte-stream-socket-auto-sender [--name <participant's name{ByteStreamSocketAutoSender}>]\n"
-              << "  [--registry-uri silkit://<host{localhost}>:<port{8501}>]\n"
-              << "  [--log <Trace|Debug|Warn|{Info}|Error|Critical|Off>]\n"
-              << "\n"
-              << "Example:\n"
-              << "  sil-kit-demo-byte-stream-socket-auto-sender --log Debug\n";
+    std::cout
+        << "sil-kit-demo-byte-stream-socket-auto-sender [--name <participant's name{ByteStreamSocketAutoSender}>]\n"
+        << "  [--registry-uri silkit://<host{localhost}>:<port{8501}>]\n"
+        << "  [--log <Trace|Debug|Warn|{Info}|Error|Critical|Off>]\n"
+        << "\n"
+        << "Example:\n"
+        << "  sil-kit-demo-byte-stream-socket-auto-sender --log Debug\n";
 }
 
 int main(int argc, char** argv)
@@ -65,10 +66,10 @@ int main(int argc, char** argv)
         auto dataSubscriber = participant->CreateDataSubscriber(
             participantName + "_sub", subSpec,
             [&](IDataSubscriber* /*subscriber*/, const DataMessageEvent& dataMessageEvent) {
-                auto msgVector = SilKit::Util::ToStdVector(dataMessageEvent.data);
-                std::string msg = std::string(msgVector.begin() + SILKIT_HEADER_SIZE, msgVector.end());
-                logger->Info("Adapter >> AutoSender: " + msg);
-            });
+            auto msgVector = SilKit::Util::ToStdVector(dataMessageEvent.data);
+            std::string msg = std::string(msgVector.begin() + SILKIT_HEADER_SIZE, msgVector.end());
+            logger->Info("Adapter >> AutoSender: " + msg);
+        });
 
         logger->Info("Press CTRL + C to stop the process...");
 
@@ -80,7 +81,7 @@ int main(int argc, char** argv)
         {
             std::string msg = "test message " + std::to_string(msgId);
             logger->Info("AutoSender >> Adapter: " + msg);
-            
+
             SilKit::Util::SerDes::Serializer serializer;
             serializer.Serialize(msg);
             dataPublisher->Publish(serializer.ReleaseBuffer());

@@ -104,7 +104,7 @@ The application takes the following command line arguments (defaults in curly br
       [--registry-uri silkit://<host{localhost}>:<port{8501}>]
       [--log <Trace|Debug|Warn|{Info}|Error|Critical|Off>]
      [[--socket-to-byte-stream
-         <host>:<port>,
+         <host>:<port>[@<local port>],
         [<namespace>::]<toAdapter topic name>[~<subscriber's name>]
            [[,<label key>:<optional label value>
             |,<label key>=<mandatory label value>
@@ -132,6 +132,10 @@ There needs to be at least one ``--socket-to-byte-stream`` or ``--unix-socket-to
 
 SIL Kit-specific CLI arguments will be overwritten by the config file passed by ``--configuration``.
 
+Optionally, a ``--socket-to-byte-stream`` socket can be bound to a fixed source port before connecting, by appending ``@<local port>`` to ``<host>:<port>``. This is for servers that listen on one port and tell their clients apart by source port: one adapter can open several connections to the same server, one per argument, each from its own local port. Pick fixed ports outside the operating system's range for automatically assigned ports. Each local port can be used by one socket only; ``@0`` lets the operating system choose the port, as without ``@<local port>``. If the adapter can't bind or connect from the local port, it exits with an error naming it. After a restart, connecting again from the same local port to the same server may fail for a while (especially on Windows), until the previous connection is fully closed: wait, or pick another local port. ``--unix-socket-to-byte-stream`` rejects ``@<local port>``, since Unix domain sockets have no source port.
+
+    sil-kit-adapter-byte-stream-socket --socket-to-byte-stream 127.0.0.1:6789@19000,toSocket,fromSocket --socket-to-byte-stream 127.0.0.1:6789@19001,diagToSocket,diagFromSocket
+
 > **Example:**
 Here is an example that runs the Byte Stream Socket Adapter and demonstrates the basic form of parameters that the adapter takes into account: 
 > 
@@ -155,6 +159,14 @@ In this demo, the echo server using socat has been wrapped into the `echo_server
 > Note that an interrupted `socat` may still be running, if you get an error that reads `Address already in use` you may try to remove all leftover processes by executing e.g. `killall socat`.
 
 > If you are using a Windows system, you can run the `./tools/echo_server.ps1` script in the same way.
+
+Optionally, pass a client port as second argument to only accept connections from that source port, e.g. to check the adapter's ``@<local port>`` option:
+
+```
+./tools/echo_server.sh 1234 19000
+[info] TCP server awaiting connection on port 1234 from client port 19000...
+[info] Press CTRL + C to stop the process...
+```
 
 Remember: before you start the adapter, there always needs to be a sil-kit-registry running already. Start it e.g. like this:
 

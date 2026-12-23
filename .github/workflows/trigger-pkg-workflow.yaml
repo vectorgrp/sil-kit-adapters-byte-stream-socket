@@ -9,5 +9,5 @@ jobs:
     with:
       adapter_name: byte-stream-socket
       tag_name: ${{ github.ref_name }}
-      silkit_version: 5.0.7
+      silkit_version: 5.0.9
     secrets: inherit
